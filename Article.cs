@@ -1,8 +1,8 @@
 using System;
 
-namespace Part1
+namespace Part2
 {
-    public class Article
+    public class Article : IRateAndCopy
     {
         public Person Author { get; set; }
         public string Title { get; set; }
@@ -17,9 +17,11 @@ namespace Part1
 
         public Article() : this(new Person(), "Статья без названия", 0.0) { }
 
-        public override string ToString()
+        public virtual object DeepCopy()
         {
-            return "Статья: " + Title + "; автор: " + Author + "; рейтинг: " + Rating;
+            return new Article((Person)Author.DeepCopy(), Title, Rating);
         }
+
+        public override string ToString() { return "Статья: " + Title + "; автор: " + Author + "; рейтинг: " + Rating; }
     }
 }

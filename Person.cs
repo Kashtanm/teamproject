@@ -1,12 +1,12 @@
 using System;
 
-namespace Part1
+namespace Part2
 {
     public class Person
     {
-        private string firstName;
-        private string lastName;
-        private DateTime birthDate;
+        protected string firstName;
+        protected string lastName;
+        protected DateTime birthDate;
 
         public Person(string firstName, string lastName, DateTime birthDate)
         {
@@ -26,7 +26,29 @@ namespace Part1
             set { birthDate = new DateTime(value, birthDate.Month, Math.Min(birthDate.Day, DateTime.DaysInMonth(value, birthDate.Month))); }
         }
 
-        public virtual string ToShortString() { return FirstName + " " + LastName; }
-        public override string ToString() { return ToShortString() + ", дата рождения: " + BirthDate.ToShortDateString(); }
+        public virtual object DeepCopy() { return new Person(firstName, lastName, birthDate); }
+
+        public override bool Equals(object obj)
+        {
+            Person other = obj as Person;
+            if (ReferenceEquals(other, null)) return false;
+            return firstName == other.firstName && lastName == other.lastName && birthDate == other.birthDate;
+        }
+
+        public static bool operator ==(Person left, Person right)
+        {
+            if (ReferenceEquals(left, right)) return true;
+            if (ReferenceEquals(left, null) || ReferenceEquals(right, null)) return false;
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(Person left, Person right) { return !(left == right); }
+
+        public override int GetHashCode()
+        {
+            unchecked { return ((firstName == null ? 0 : firstName.GetHashCode()) * 397 ^ (lastName == null ? 0 : lastName.GetHashCode())) * 397 ^ birthDate.GetHashCode(); }
+        }
+
+        public override string ToString() { return firstName + " " + lastName + ", дата рождения: " + birthDate.ToShortDateString(); }
     }
 }
